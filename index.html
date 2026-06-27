@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DDOS — Raipur-Bhilai Heavy Vehicle Dust Mitigation Dashboard</title>
+  <meta name="description" content="Interactive dashboard demonstrating technological and material solutions to eliminate dust outflow from heavy vehicles in the Raipur-Bhilai industrial corridor.">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Apache ECharts CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    
+    <!-- HEADER -->
+    <header>
+      <div class="brand-section">
+        <h1>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          DUSTOUT VEHICLE OPTIMIZATION
+        </h1>
+        <p>Airshed Dust Suppression & Fleet Telematics Portal — Raipur-Bhilai NH-53 Corridor</p>
+      </div>
+      <div class="header-status-badge">
+        <span id="statusIndicator" class="status-indicator"></span>
+        <span id="statusLabel" class="text-mono text-cyan" style="font-size: 0.85rem; font-weight: 700;">CORRIDOR UNOPTIMIZED</span>
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-row" aria-label="Key Performance Indicators">
+      
+      <!-- CARD 1: Corridor AQI -->
+      <div class="kpi-card" id="kpi-aqi-card">
+        <div class="kpi-header">
+          <span>Corridor Avg AQI</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" class="kpi-icon">
+            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+          </svg>
+        </div>
+        <div class="kpi-value text-amber" id="kpi-aqi-val">262</div>
+        <div class="kpi-footer">
+          <span class="text-red" id="kpi-aqi-diff" style="font-weight: 700;">+336%</span>
+          <span>above WHO safe limit</span>
+        </div>
+      </div>
+
+      <!-- CARD 2: Daily PM10 Prevented -->
+      <div class="kpi-card" id="kpi-pm-card">
+        <div class="kpi-header">
+          <span>Truck PM10 Outflow</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" class="kpi-icon">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="kpi-value text-cyan" id="kpi-pm-val">180.0 T/Day</div>
+        <div class="kpi-footer">
+          <span class="text-amber" id="kpi-pm-diff" style="font-weight: 700;">0.0 T/Day</span>
+          <span>prevented from escaping</span>
+        </div>
+      </div>
+
+      <!-- CARD 3: Visibility / Travel safety -->
+      <div class="kpi-card" id="kpi-safety-card">
+        <div class="kpi-header">
+          <span>Avg Highway Visibility</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="kpi-icon">
+            <circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9h6v6"/>
+          </svg>
+        </div>
+        <div class="kpi-value" id="kpi-safety-val" style="color: #ef4444;">45 meters</div>
+        <div class="kpi-footer">
+          <span class="text-red" id="kpi-safety-diff" style="font-weight: 700;">High Risk</span>
+          <span>of rear-end collisions</span>
+        </div>
+      </div>
+
+      <!-- CARD 4: Economic Return -->
+      <div class="kpi-card" id="kpi-econ-card">
+        <div class="kpi-header">
+          <span>Net Operator Savings</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2" class="kpi-icon">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="kpi-value text-green" id="kpi-econ-val">₹0.00 / Truck</div>
+        <div class="kpi-footer">
+          <span class="text-mono" id="kpi-econ-diff">Payback: N/A</span>
+          <span>via fuel & cargo recovery</span>
+        </div>
+      </div>
+      
+    </section>
+
+    <!-- MAIN PANEL SPLIT -->
+    <div class="main-grid">
+      
+      <!-- LEFT COLUMN: VEHICLE SIMULATOR -->
+      <div class="section-card truck-simulator-box">
+        <h2>
+          <span>VEHICLE DUST SIMULATOR & COGNITIVE OPTIMIZER</span>
+          <span class="text-mono text-cyan" id="mitigation-efficiency" style="font-size: 0.95rem;">MITIGATION: 0%</span>
+        </h2>
+        
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: -8px; margin-bottom: 8px;">
+          Click the glowing components on the heavy tipper truck below or toggle the control cards to install material & tech retrofits.
+        </p>
+
+        <!-- Dynamic Truck Canvas Frame -->
+        <div class="truck-view-panel" id="truckViewPanel">
+          <canvas id="dustCanvas" class="truck-canvas"></canvas>
+          <div class="truck-svg-container">
+            <!-- Inline SVG Truck Diagram -->
+            <svg id="truckSVG" viewBox="0 0 650 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Grid Background (Technical look) -->
+              <defs>
+                <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255, 255, 255, 0.02)" stroke-width="1"/>
+                </pattern>
+                <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3f3f46" />
+                  <stop offset="100%" stop-color="#18181b" />
+                </linearGradient>
+                <linearGradient id="cabinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#27272a" />
+                  <stop offset="100%" stop-color="#09090b" />
+                </linearGradient>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#gridPattern)" />
+
+              <!-- Ground Line -->
+              <line x1="20" y1="260" x2="630" y2="260" stroke="#27272a" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- TRUCK CHASSIS / FRAME -->
+              <rect x="120" y="215" width="410" height="15" fill="#18181b" stroke="#3f3f46" stroke-width="2" rx="3"/>
+              <!-- Cabin connector -->
+              <rect x="80" y="210" width="50" height="10" fill="#27272a" stroke="#3f3f46" stroke-width="2"/>
+              <!-- Fuel tank undercarriage -->
+              <rect x="230" y="222" width="70" height="22" fill="#27272a" stroke="#3f3f46" stroke-width="2" rx="4"/>
+              
+              <!-- DUST CARGO PILE (Visible when cover is open) -->
+              <path id="cargoPile" d="M 185 105 Q 260 70 330 95 Q 400 65 470 100 Q 520 85 525 105 Z" fill="#2d2218" stroke="#1f150e" stroke-width="2"/>
+              <text x="320" y="125" fill="rgba(255,255,255,0.15)" font-family="monospace" font-size="10" font-weight="bold">RAW COAL / ORE</text>
+
+              <!-- MISTING SPRAY EFFECT (Rendered via SVG when active, plus canvas) -->
+              <g id="svgMisting" opacity="0">
+                <path d="M 220 100 L 210 140 M 220 100 L 230 140" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="2,2" opacity="0.7"/>
+                <path d="M 310 100 L 295 145 M 310 100 L 325 145" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="2,2" opacity="0.7"/>
+                <path d="M 400 100 L 385 145 M 400 100 L 415 145" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="2,2" opacity="0.7"/>
+                <path d="M 490 100 L 475 140 M 490 100 L 505 140" stroke="var(--accent-cyan)" stroke-width="1.5" stroke-dasharray="2,2" opacity="0.7"/>
+              </g>
+
+              <!-- CARGO BED (MAIN DUMPER CONTAINER) -->
+              <!-- Front slope bed -->
+              <polygon points="150,215 180,95 210,95 210,215" fill="url(#metalGrad)" stroke="#52525b" stroke-width="2"/>
+              <!-- Main box bed -->
+              <rect x="210" y="95" width="315" height="120" fill="url(#metalGrad)" stroke="#52525b" stroke-width="2"/>
+              <!-- Bed vertical rib reinforcements -->
+              <rect x="260" y="95" width="12" height="120" fill="#27272a"/>
+              <rect x="320" y="95" width="12" height="120" fill="#27272a"/>
+              <rect x="380" y="95" width="12" height="120" fill="#27272a"/>
+              <rect x="440" y="95" width="12" height="120" fill="#27272a"/>
+              <rect x="500" y="95" width="12" height="120" fill="#27272a"/>
+
+              <!-- OPTIMIZATION 1: SMART RETRACTABLE TARPAULIN -->
+              <!-- Housing Roller -->
+              <circle cx="180" cy="90" r="8" fill="#27272a" stroke="#52525b" stroke-width="2"/>
+              <rect id="tarpCover" x="180" y="85" width="350" height="8" fill="#18181b" stroke="#3f3f46" stroke-width="1" rx="2" opacity="0.1"/>
+              <!-- Tarpaulin interactive hotspot area -->
+              <path id="hotspot_tarpaulin" class="truck-hotspot" d="M 172 80 L 535 80 L 535 98 L 172 98 Z" fill="transparent"/>
+
+              <!-- OPTIMIZATION 2: EPDM TAILGATE SEALS (Rear hinge vertical line) -->
+              <!-- The tailgate outline -->
+              <rect x="525" y="95" width="10" height="120" fill="#27272a" stroke="#3f3f46" stroke-width="1"/>
+              <!-- Seal Line (Active glow) -->
+              <line id="gateSeal" x1="524" y1="95" x2="524" y2="215" stroke="var(--accent-amber)" stroke-width="4" stroke-linecap="round" class="hotspot-glow"/>
+              <!-- Tailgate seals interactive hotspot area -->
+              <rect id="hotspot_seals" class="truck-hotspot" x="515" y="90" width="22" height="130" fill="transparent"/>
+
+              <!-- CABIN (FRONT DRIVER COMPARTMENT) -->
+              <path d="M 150 215 L 150 140 L 105 140 L 70 170 L 70 215 Z" fill="url(#cabinGrad)" stroke="#3f3f46" stroke-width="2"/>
+              <!-- Cabin Window -->
+              <polygon points="140,150 112,150 90,170 140,170" fill="#1e293b" stroke="#3f3f46" stroke-width="1.5"/>
+              <!-- Front wheel arch -->
+              <path d="M 75 215 A 35 35 0 0 1 145 215 Z" fill="#09090b" stroke="#27272a" stroke-width="2"/>
+              <!-- Rear wheels arch -->
+              <path d="M 315 215 A 65 65 0 0 1 445 215 Z" fill="#09090b" stroke="#27272a" stroke-width="2"/>
+              <path d="M 450 215 A 40 40 0 0 1 530 215 Z" fill="#09090b" stroke="#27272a" stroke-width="2"/>
+              
+              <!-- WHEELS (With rims) -->
+              <!-- Front Wheel -->
+              <circle cx="110" cy="235" r="28" fill="#141416" stroke="#27272a" stroke-width="4"/>
+              <circle cx="110" cy="235" r="14" fill="#27272a" stroke="#3f3f46" stroke-width="2"/>
+              <circle cx="110" cy="235" r="4" fill="#a1a1aa"/>
+              <!-- Rear Wheels (Tandem axle) -->
+              <!-- Axle 1 wheel 1 -->
+              <circle cx="345" cy="235" r="28" fill="#141416" stroke="#27272a" stroke-width="4"/>
+              <circle cx="345" cy="235" r="14" fill="#27272a" stroke="#3f3f46" stroke-width="2"/>
+              <circle cx="345" cy="235" r="4" fill="#a1a1aa"/>
+              <!-- Axle 1 wheel 2 -->
+              <circle cx="410" cy="235" r="28" fill="#141416" stroke="#27272a" stroke-width="4"/>
+              <circle cx="410" cy="235" r="14" fill="#27272a" stroke="#3f3f46" stroke-width="2"/>
+              <circle cx="410" cy="235" r="4" fill="#a1a1aa"/>
+              <!-- Axle 2 wheel -->
+              <circle cx="490" cy="235" r="28" fill="#141416" stroke="#27272a" stroke-width="4"/>
+              <circle cx="490" cy="235" r="14" fill="#27272a" stroke="#3f3f46" stroke-width="2"/>
+              <circle cx="490" cy="235" r="4" fill="#a1a1aa"/>
+
+              <!-- OPTIMIZATION 3: MIST SPRAY NOZZLES (Internal) -->
+              <g id="mistNozzles" stroke="#a1a1aa" stroke-width="1.5">
+                <path d="M 220 95 L 220 100" />
+                <circle cx="220" cy="100" r="2" fill="var(--text-secondary)" id="noz1" class="truck-hotspot"/>
+                <path d="M 310 95 L 310 100" />
+                <circle cx="310" cy="100" r="2" fill="var(--text-secondary)" id="noz2" class="truck-hotspot"/>
+                <path d="M 400 95 L 400 100" />
+                <circle cx="400" cy="100" r="2" fill="var(--text-secondary)" id="noz3" class="truck-hotspot"/>
+                <path d="M 490 95 L 490 100" />
+                <circle cx="490" cy="100" r="2" fill="var(--text-secondary)" id="noz4" class="truck-hotspot"/>
+              </g>
+              <!-- Mist hot spot overlay -->
+              <rect id="hotspot_misting" class="truck-hotspot" x="210" y="93" width="290" height="15" fill="transparent"/>
+
+              <!-- OPTIMIZATION 4: AERODYNAMIC WAKE DIFFUSERS -->
+              <g id="aeroDiffuser" opacity="0.2">
+                <!-- Spoiler flaps mounted rear top and sides -->
+                <path d="M 535 95 L 555 90 L 555 105 L 535 110 Z" fill="var(--accent-cyan)" stroke="#0e7490" stroke-width="1"/>
+                <path d="M 535 145 L 555 145 L 555 160 L 535 160 Z" fill="var(--accent-cyan)" stroke="#0e7490" stroke-width="1"/>
+                <path d="M 535 195 L 555 200 L 555 215 L 535 210 Z" fill="var(--accent-cyan)" stroke="#0e7490" stroke-width="1"/>
+              </g>
+              <rect id="hotspot_aerodynamics" class="truck-hotspot" x="532" y="90" width="25" height="125" fill="transparent"/>
+              
+              <!-- Hotspot Interactive Labels (Only visible when hovered / active) -->
+              <g id="hotspotLabels">
+                <!-- Cover -->
+                <text x="280" y="60" id="lbl-tarpaulin" class="truck-text" fill="var(--accent-cyan)" opacity="0">Smart Retractable Cover</text>
+                <path d="M 330 65 L 330 80" stroke="var(--accent-cyan)" stroke-width="1" id="line-tarpaulin" opacity="0"/>
+                <!-- Seals -->
+                <text x="545" y="160" id="lbl-seals" class="truck-text" fill="var(--accent-cyan)" opacity="0">Tailgate Seals</text>
+                <!-- Mist -->
+                <text x="310" y="150" id="lbl-misting" class="truck-text" fill="var(--accent-cyan)" opacity="0">Misting Nozzles</text>
+                <!-- Aero -->
+                <text x="560" y="130" id="lbl-aerodynamics" class="truck-text" fill="var(--accent-cyan)" opacity="0">Vortex Diffusers</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CONTROL SWITCHES PANEL -->
+        <div class="controls-grid" role="group" aria-label="Vehicle Optimization Controls">
+          
+          <!-- Toggle 1: Cover -->
+          <div class="control-item" id="ctrl-tarpaulin" onclick="toggleComponent('tarpaulin')" tabindex="0" role="button" aria-pressed="false">
+            <div class="control-header">
+              <span class="control-name">Smart Cover (PRT)</span>
+              <div class="control-checkbox"></div>
+            </div>
+            <div class="control-desc">Deploys tensioned 900 GSM PVC tarp over the bed. Blocks top-blown dust.</div>
+            <div class="control-cost">Cost: ₹45,000 | Weight: +65kg</div>
+          </div>
+
+          <!-- Toggle 2: Tailgate Seals -->
+          <div class="control-item" id="ctrl-seals" onclick="toggleComponent('seals')" tabindex="0" role="button" aria-pressed="false">
+            <div class="control-header">
+              <span class="control-name">Tailgate EPDM Seals</span>
+              <div class="control-checkbox"></div>
+            </div>
+            <div class="control-desc">Double-lip EPDM compression seals. Prevents dry leaks and liquid slurry drips.</div>
+            <div class="control-cost">Cost: ₹8,500 | Weight: +5kg</div>
+          </div>
+
+          <!-- Toggle 3: Misting System -->
+          <div class="control-item" id="ctrl-misting" onclick="toggleComponent('misting')" tabindex="0" role="button" aria-pressed="false">
+            <div class="control-header">
+              <span class="control-name">Electrostatic Mist</span>
+              <div class="control-checkbox"></div>
+            </div>
+            <div class="control-desc">Pressurized 70-bar mist (10-30μm) with electrostatic charge to bind and drop PM10.</div>
+            <div class="control-cost">Cost: ₹35,000 | Power: 24V DC</div>
+          </div>
+
+          <!-- Toggle 4: Aerodynamics -->
+          <div class="control-item" id="ctrl-aerodynamics" onclick="toggleComponent('aerodynamics')" tabindex="0" role="button" aria-pressed="false">
+            <div class="control-header">
+              <span class="control-name">Wake Diffusers</span>
+              <div class="control-checkbox"></div>
+            </div>
+            <div class="control-desc">Composite spoiler panels redirecting velocity air to disrupt rear suction vacuum.</div>
+            <div class="control-cost">Cost: ₹12,000 | Saves: ~2.5% Fuel</div>
+          </div>
+          
+        </div>
+
+        <!-- SPECIFICATIONS DETAIL PANEL -->
+        <div class="tech-details-box">
+          <h4 id="tech-title">Retrofit Spec Board</h4>
+          <p class="tech-details-text" id="tech-desc">Click on any control card above to inspect material properties, mechanical mechanism, and micro-device parameters.</p>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: AIRSHED & CALCULATOR -->
+      <div class="section-card" style="display: flex; flex-direction: column; gap: 20px;">
+        <h2>
+          <span>REGIONAL AIRSHED IMPACT MODEL & MAP</span>
+          <span class="text-muted" style="font-size: 0.75rem; font-weight: normal;">Click nodes on map</span>
+        </h2>
+
+        <!-- Geographic SVG Corridor Map of Raipur-Bhilai NH-53 -->
+        <div class="airshed-map-box">
+          <svg class="map-svg" viewBox="0 0 400 280">
+            <!-- Grid pattern -->
+            <rect width="100%" height="100%" fill="rgba(255,255,255,0.005)"/>
+            
+            <!-- NH-53 Highway Line -->
+            <!-- Siltara -> Urla -> Tatibandh -> Charoda -> BSP -->
+            <path id="routeLine" d="M 330 50 Q 250 80 200 130 Q 150 180 120 200 Q 80 220 50 240" fill="none" class="map-route-line" stroke-width="4"/>
+            <path id="routeLineOpt" d="M 330 50 Q 250 80 200 130 Q 150 180 120 200 Q 80 220 50 240" fill="none" class="map-route-line optimized" stroke-width="4" style="opacity:0;"/>
+
+            <!-- Node 1: Siltara (Upper Right) -->
+            <g class="map-node" onclick="showNodeDetails('siltara')">
+              <circle cx="330" cy="50" r="7" fill="var(--accent-red)" id="node-siltara-circle" class="hotspot-glow"/>
+              <text x="310" y="38" class="map-label">Siltara Industrial Area</text>
+            </g>
+
+            <!-- Node 2: Urla (Middle Right) -->
+            <g class="map-node" onclick="showNodeDetails('urla')">
+              <circle cx="230" cy="100" r="7" fill="var(--accent-red)" id="node-urla-circle" class="hotspot-glow"/>
+              <text x="175" y="93" class="map-label">Urla Industrial Area</text>
+            </g>
+
+            <!-- Node 3: Tatibandh (Center Crossroad) -->
+            <g class="map-node" onclick="showNodeDetails('tatibandh')">
+              <circle cx="180" cy="150" r="8" fill="var(--accent-red)" id="node-tatibandh-circle" class="hotspot-glow"/>
+              <text x="192" y="154" class="map-label" style="font-weight: bold; fill:#f4f4f5;">Tatibandh (NH-53)</text>
+            </g>
+
+            <!-- Node 4: Charoda (Middle Left) -->
+            <g class="map-node" onclick="showNodeDetails('charoda')">
+              <circle cx="110" cy="205" r="7" fill="var(--accent-amber)" id="node-charoda-circle" class="hotspot-glow"/>
+              <text x="120" y="210" class="map-label">Charoda Corridor</text>
+            </g>
+
+            <!-- Node 5: Bhilai Steel Plant / Dumper Gate (Bottom Left) -->
+            <g class="map-node" onclick="showNodeDetails('bsp_yard')">
+              <circle cx="50" cy="240" r="7" fill="var(--accent-red)" id="node-bsp_yard-circle" class="hotspot-glow"/>
+              <text x="62" y="248" class="map-label">BSP Dumper Gate</text>
+            </g>
+          </svg>
+
+          <!-- Floating Node popover info panel -->
+          <div class="map-popover" id="mapPopover">
+            <div class="popover-title text-cyan" id="popoverNodeName">Station Name</div>
+            <div class="popover-stat">
+              <span class="text-secondary">Traffic Load:</span>
+              <span id="popoverTraffic" class="text-mono">High</span>
+            </div>
+            <div class="popover-stat">
+              <span class="text-secondary">Baseline PM10:</span>
+              <span id="popoverBasePM" class="text-mono">240 µg/m³</span>
+            </div>
+            <div class="popover-stat">
+              <span class="text-secondary">Optimized PM10:</span>
+              <span id="popoverOptPM" class="text-mono text-cyan">240 µg/m³</span>
+            </div>
+            <div class="popover-stat" style="margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 6px;">
+              <span class="text-secondary">Current Local AQI:</span>
+              <span id="popoverAQI" class="text-mono text-amber">260</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULATOR CONTROL AND TARGETS -->
+        <div>
+          <!-- Slider 1: Fleet Coverage -->
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Raipur-Bhilai Fleet Coverage</span>
+              <span id="fleet-val">0%</span>
+            </div>
+            <input type="range" min="0" max="100" value="0" class="custom-slider" id="fleetSlider" oninput="updateFleetSim()">
+            <p style="color: var(--text-muted); font-size: 0.72rem; margin-top: 2px;">
+              Adjust the percentage of the 12,000 regional dumpers retrofitted with the active vehicle setup.
+            </p>
+          </div>
+
+          <!-- Slider 2: Operational Cargo Dampness -->
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Pre-Transit Moisture Spray Adjustment</span>
+              <span id="moisture-val">0% (Dry Coal/Limestone)</span>
+            </div>
+            <input type="range" min="0" max="100" value="0" class="custom-slider" id="moistureSlider" oninput="updateFleetSim()">
+            <p style="color: var(--text-muted); font-size: 0.72rem; margin-top: 2px;">
+              Simulate secondary sprinkling at the loading yards (Siltara mines, BSP yard) before vehicles start transport.
+            </p>
+          </div>
+        </div>
+
+        <!-- SOURCE APPORTIONMENT & TARGET IMPROVEMENT CHART -->
+        <div class="chart-container" id="aqiChart"></div>
+      </div>
+      
+    </div>
+
+    <!-- BOTTOM ROW: IoT STREAMING TERMINAL & TECHNICAL SPECS tabs -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;">
+      
+      <!-- IoT LIVE MONITOR -->
+      <div class="section-card" style="padding: 20px;">
+        <h2>
+          <span>FLEET TELEMATICS & IoT LOGGING CONSOLE</span>
+          <span class="text-mono text-cyan" id="live-ping-label" style="font-size: 0.75rem;">● STREAMING PINGS</span>
+        </h2>
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <span>LOG CONSOLE v1.0.4 — NH-53 TRANSIT TELEMETRY</span>
+            <span>SYSTEM: ONLINE</span>
+          </div>
+          <div class="terminal-body" id="terminalConsole">
+            <!-- Simulated logs print here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SPECS AND MATERIAL SPECS TAB SECTION -->
+      <div class="section-card" style="padding: 20px;">
+        <h2>TECHNICAL RETROFIT SPECIFICATIONS</h2>
+        
+        <div class="tab-section" role="tablist">
+          <button class="tab-btn active" onclick="switchTab('tab-tarp')" id="btn-tab-tarp" role="tab" aria-selected="true">Smart Cover</button>
+          <button class="tab-btn" onclick="switchTab('tab-seals')" id="btn-tab-seals" role="tab" aria-selected="false">EPDM Seals</button>
+          <button class="tab-btn" onclick="switchTab('tab-misting')" id="btn-tab-misting" role="tab" aria-selected="false">Electrostatic Spray</button>
+          <button class="tab-btn" onclick="switchTab('tab-sensors')" id="btn-tab-sensors" role="tab" aria-selected="false">Sensors & Aero</button>
+        </div>
+
+        <!-- TAB CONTENT 1: Smart Cover -->
+        <div class="tab-content active" id="tab-tarp" role="tabpanel">
+          <div class="spec-list">
+            <div class="spec-item">
+              <span class="spec-title">Tarp Material Composition</span>
+              <span class="spec-val">900 GSM Polyurethane-coated high-tenacity polyester core. Double sided vinyl coating, water-repellent, anti-fungal, UV-protected.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Automated Pull System</span>
+              <span class="spec-val">Dual 24V DC planetary gear motors (torque: 85 N·m) with worm-drive locking to prevent highway wind lift-off.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Tension Regulation</span>
+              <span class="spec-val">Integrated strain-gauge load cells at the anchor rail. Autotensioner maintains tension between 1200 N and 1500 N during highway speeds.</span>
+            </div>
+          </div>
+          <div class="spec-illustration">
+            <div class="text-mono text-cyan" style="font-size:0.75rem; font-weight:bold; border-bottom:1px solid rgba(6,182,212,0.1); padding-bottom:4px;">RETRACTABLE MECHANISM</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary); line-height: 1.4;">
+              • Deploy Time: 12 seconds<br>
+              • Retract Time: 10 seconds<br>
+              • Sensor integration: CAN-bus J1939<br>
+              • Wind limit: Operates up to 90 km/h<br>
+              • Longevity: 8,000 cycles (approx 6 years)
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 2: Seals -->
+        <div class="tab-content" id="tab-seals" role="tabpanel">
+          <div class="spec-list">
+            <div class="spec-item">
+              <span class="spec-title">EPDM Rubber Extrusion</span>
+              <span class="spec-val">Premium Ethylene Propylene Diene Monomer (hardness 70 Shore A) extruded profile with dense bulb and hollow core.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Mechanical Fastening</span>
+              <span class="spec-val">Stainless steel retainer strip (Grade 304) with self-tapping hex screws directly bolted around the tailgate frame.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Deformation Tolerance</span>
+              <span class="spec-val">Double-lip blade profiles squeeze down from 18mm to 4mm, sealing uneven gaps caused by mining dumper wear and tear.</span>
+            </div>
+          </div>
+          <div class="spec-illustration">
+            <div class="text-mono text-cyan" style="font-size:0.75rem; font-weight:bold; border-bottom:1px solid rgba(6,182,212,0.1); padding-bottom:4px;">SEAL DESIGN PROFILE</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary); line-height: 1.4;">
+              • Tensile strength: 11.2 MPa<br>
+              • Max temperature: 145°C<br>
+              • Spillage protection: 99.4% slurry leak prevention<br>
+              • Self-lubricating surface coating prevents grit stiction
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 3: Electrostatic Mist -->
+        <div class="tab-content" id="tab-misting" role="tabpanel">
+          <div class="spec-list">
+            <div class="spec-item">
+              <span class="spec-title">Micro-Droplet Atomization</span>
+              <span class="spec-val">Nozzles operate at 70-bar pressure, shearing water into 10–30μm mist droplets. Match the sizes of fugitive PM10 particles.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Electrostatic Induction Charging</span>
+              <span class="spec-val">12,000V DC low-current electrode charge ring embeds a positive charge to the mist, drawing dust particles like a magnet.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Water Conservation Controller</span>
+              <span class="spec-val">Operates on micro-pulses (e.g., 2s spray, 8s pause) rather than continuous, consuming 88% less water than open sprinkling.</span>
+            </div>
+          </div>
+          <div class="spec-illustration">
+            <div class="text-mono text-cyan" style="font-size:0.75rem; font-weight:bold; border-bottom:1px solid rgba(6,182,212,0.1); padding-bottom:4px;">ELECTROSTATIC PARAMETERS</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary); line-height: 1.4;">
+              • Droplet size: 15 microns<br>
+              • High pressure pump power: 0.75 kW<br>
+              • Water Tank capacity: 150 liters (good for 3 shifts)<br>
+              • Particle suppression efficiency: 92% of PM10
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 4: Sensors & Aero -->
+        <div class="tab-content" id="tab-sensors" role="tabpanel">
+          <div class="spec-list">
+            <div class="spec-item">
+              <span class="spec-title">Optical Scattering PM Sensors</span>
+              <span class="spec-val">Dual laser-diode sensors at the rear tailgate track real-time PM10 output, feeding values to the driver cab.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Aerodynamic Rear Vanes</span>
+              <span class="spec-val">Carbon-fiber vortex generators that redirect high-speed air downwards, breaking the vacuum suction pocket.</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-title">Lidar Volumetric Scanning</span>
+              <span class="spec-val">Pre-transit laser scanner checks heap volume and triggers automatic warnings if the truck is overloaded.</span>
+            </div>
+          </div>
+          <div class="spec-illustration">
+            <div class="text-mono text-cyan" style="font-size:0.75rem; font-weight:bold; border-bottom:1px solid rgba(6,182,212,0.1); padding-bottom:4px;">SYSTEM ARCHITECTURE</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary); line-height: 1.4;">
+              • Sensor response time: 250 milliseconds<br>
+              • Drag reduction coefficient: -0.04 Cd<br>
+              • IoT connectivity: 4G/LTE + LoRaWAN fallback<br>
+              • Enclosure rating: IP67 (dust and wash proof)
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Javascript Logic -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
